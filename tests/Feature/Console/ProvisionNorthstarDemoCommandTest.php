@@ -18,6 +18,7 @@ test('the Northstar demo command provisions a repeatable connected fictional dat
 
     expect($company->clients()->count())->toBe(4)
         ->and(Job::query()->where('company_id', $company->id)->count())->toBe(2)
+        ->and(Job::query()->where('company_id', $company->id)->where('status', 'completed')->count())->toBe(2)
         ->and(Warehouse::query()->where('company_id', $company->id)->count())->toBe(2)
         ->and(StorageLocation::query()->where('company_id', $company->id)->where('is_default', true)->count())->toBe(2)
         ->and(InventoryItem::query()->where('company_id', $company->id)->count())->toBe(6)

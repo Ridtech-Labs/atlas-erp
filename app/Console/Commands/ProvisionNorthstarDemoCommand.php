@@ -44,6 +44,7 @@ use App\Operations\Actions\JobCards\CreateJobCardAction;
 use App\Operations\Actions\JobCards\SubmitJobCardAction;
 use App\Operations\Actions\JobCardWorkEntries\CreateJobCardWorkEntryAction;
 use App\Operations\Actions\Jobs\ApproveJobAction;
+use App\Operations\Actions\Jobs\CompleteJobAction;
 use App\Operations\Actions\Jobs\CreateJobAction;
 use App\Operations\Actions\Jobs\ScheduleJobAction;
 use App\Operations\Actions\Jobs\StartJobAction;
@@ -109,6 +110,7 @@ class ProvisionNorthstarDemoCommand extends Command
         $this->warehouses($tenant, $company, $users['operations']);
         $this->inventory($tenant, $company, $users['operations'], $reachStacker, $personnel['operator']);
         $this->commercialWorkflow($clients['meridian'], $company, $users, $personnel, $reachStacker, $truck);
+        $this->completeEligibleJobs($company, $users['operations']);
 
         $this->info('Northstar demo provisioned. Credentials are stored only in storage/app/private/demo-credentials.txt.');
         $this->table(['Area', 'Count'], [
@@ -320,5 +322,15 @@ class ProvisionNorthstarDemoCommand extends Command
         Storage::disk('local')->put($path, "Northstar fictional VAT receipt\n");
         $record = app(IssueBillingRecordAction::class)->execute($record, ['external_receipt_reference' => $receiptReference, 'issued_at' => now()->toDateString(), 'receipt_amount' => (string) $record->batch_amount], $actor, [$path]);
         app(MarkBillingRecordPaidAction::class)->execute($record, ['paid_at' => now()->toDateString(), 'payment_reference' => $paymentReference], $actor);
+    }
+
+    private function completeEligibleJobs(Company $company, User $actor): void
+    {
+        Job::query()
+            ->where('company_id', $company->id)
+            ->where('status', 'in_progress')
+            ->get()
+            ->filter(fn (Job $job): bool => $job->readyForCompletion())
+            ->each(fn (Job $job): Job => app(CompleteJobAction::class)->execute($job, $actor, ['actual_end_date' => now()]));
     }
 }
