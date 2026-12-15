@@ -8,7 +8,7 @@
                     <h2 class="text-xl font-semibold text-[var(--atlas-color-text-primary)]">Finance overview</h2>
                     <p class="mt-1 text-sm text-[var(--atlas-color-text-secondary)]">Realized revenue uses paid or closed Billing Records and their payment dates.</p>
                 </div>
-                <a href="{{ \App\Core\Administration\Filament\Resources\BillingRecords\BillingRecordResource::getUrl('index') }}" class="fi-btn fi-btn-size-md fi-btn-color-primary">View Billing Records</a>
+                <a href="{{ \App\Core\Administration\Filament\Pages\RevenueWorkspace::getUrl() }}" class="fi-btn fi-btn-size-md fi-btn-color-primary">Open Revenue</a>
             </div>
         </section>
 

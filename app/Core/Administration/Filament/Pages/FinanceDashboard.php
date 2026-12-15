@@ -20,11 +20,11 @@ class FinanceDashboard extends Page
 {
     protected static string|UnitEnum|null $navigationGroup = 'Finance';
 
-    protected static ?string $navigationLabel = 'Finance Dashboard';
+    protected static ?string $navigationLabel = 'Overview';
 
     protected static ?int $navigationSort = 10;
 
-    protected static ?string $title = 'Finance Dashboard';
+    protected static ?string $title = 'Finance Overview';
 
     protected static ?string $slug = 'finance-dashboard';
 

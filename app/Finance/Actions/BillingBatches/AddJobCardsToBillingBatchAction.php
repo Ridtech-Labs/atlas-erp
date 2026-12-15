@@ -53,6 +53,10 @@ class AddJobCardsToBillingBatchAction
                 ->lockForUpdate()
                 ->get();
 
+            if ($workEntries->count() !== count(array_unique($workEntryIds))) {
+                throw new BusinessException('One or more selected Work Entries could not be found.', 422);
+            }
+
             $batchCurrencies = $billingBatch->lines()->pluck('currency')->unique()->values();
 
             foreach ($workEntries as $workEntry) {

@@ -4,10 +4,9 @@
     use App\Core\Administration\Filament\Pages\FinanceDashboard;
     use App\Core\Administration\Filament\Pages\FleetUtilization;
     use App\Core\Administration\Filament\Pages\ManageSettings;
+    use App\Core\Administration\Filament\Pages\RevenueWorkspace;
     use App\Core\Administration\Filament\Pages\SystemHealth;
     use App\Core\Administration\Filament\Resources\Activities\ActivityResource;
-    use App\Core\Administration\Filament\Resources\BillingBatches\BillingBatchResource;
-    use App\Core\Administration\Filament\Resources\BillingRecords\BillingRecordResource;
     use App\Core\Administration\Filament\Resources\Clients\ClientResource;
     use App\Core\Administration\Filament\Resources\FleetAssets\FleetAssetResource;
     use App\Core\Administration\Filament\Resources\FleetAssetTypes\FleetAssetTypeResource;
@@ -161,30 +160,23 @@
             'label' => 'FINANCE',
             'items' => [
                 [
-                    'label' => 'Finance Dashboard',
+                    'label' => 'Overview',
                     'url' => FinanceDashboard::canAccess() ? FinanceDashboard::getUrl() : null,
                     'active' => request()->routeIs('filament.admin.pages.finance-dashboard'),
                     'disabled' => false,
                     'icon' => 'reports',
                 ],
                 [
-                    'label' => 'Rate Agreements',
-                    'url' => RateAgreementResource::canViewAny() ? RateAgreementResource::getUrl('index') : null,
-                    'active' => request()->routeIs('filament.admin.resources.rate-agreements.*'),
+                    'label' => 'Revenue',
+                    'url' => RevenueWorkspace::canAccess() ? RevenueWorkspace::getUrl() : null,
+                    'active' => request()->routeIs('filament.admin.pages.revenue-workspace'),
                     'disabled' => false,
                     'icon' => 'finance',
                 ],
                 [
-                    'label' => 'Billing Batches',
-                    'url' => BillingBatchResource::canViewAny() ? BillingBatchResource::getUrl('index') : null,
-                    'active' => request()->routeIs('filament.admin.resources.billing-batches.*'),
-                    'disabled' => false,
-                    'icon' => 'reports',
-                ],
-                [
-                    'label' => 'Billing Records',
-                    'url' => BillingRecordResource::canViewAny() ? BillingRecordResource::getUrl('index') : null,
-                    'active' => request()->routeIs('filament.admin.resources.billing-records.*'),
+                    'label' => 'Settings — Rate Agreements',
+                    'url' => RateAgreementResource::canViewAny() ? RateAgreementResource::getUrl('index') : null,
+                    'active' => request()->routeIs('filament.admin.resources.rate-agreements.*'),
                     'disabled' => false,
                     'icon' => 'finance',
                 ],
