@@ -257,6 +257,8 @@ class RevenueWorkspace extends Page
             Action::make('createBilling')
                 ->label('Create Billing')
                 ->icon('heroicon-o-plus')
+                ->button()
+                ->extraAttributes(['class' => 'atlas-primary-action'])
                 ->visible(fn (): bool => $this->canManageRevenue())
                 ->modalHeading('Create billing')
                 ->modalDescription('Select a client, then choose verified evidence with an active Rate Agreement. Atlas will revalidate pricing before it creates a draft record.')

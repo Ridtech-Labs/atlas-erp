@@ -198,8 +198,13 @@ test('Revenue page presents the compact tabs and header billing action', functio
         ->assertSee('Drafts')
         ->assertSee('Outstanding')
         ->assertSee('Payments')
+        ->assertSee('atlas-primary-action', false)
         ->assertSee('atlas-filter-control', false)
         ->assertDontSee('Invoices and Payments');
+
+    Livewire::test(RevenueWorkspace::class)
+        ->mountAction('createBilling')
+        ->assertActionMounted('createBilling');
 });
 
 test('Revenue tab switching clears a status filter that conflicts with a forced record state', function () {

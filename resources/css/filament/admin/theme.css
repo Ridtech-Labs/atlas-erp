@@ -1242,7 +1242,8 @@
         color: var(--atlas-color-text-primary);
     }
 
-    .atlas-topbar-quick-create {
+    .atlas-topbar-quick-create,
+    .fi-btn.atlas-primary-action {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -1257,9 +1258,16 @@
         transition: background-color var(--atlas-transition), transform var(--atlas-transition);
     }
 
-    .atlas-topbar-quick-create:hover {
+    .atlas-topbar-quick-create:hover,
+    .fi-btn.atlas-primary-action:hover {
         background: var(--atlas-color-action-primary-hover);
         transform: translateY(-1px);
+    }
+
+    .atlas-topbar-quick-create:focus-visible,
+    .fi-btn.atlas-primary-action:focus-visible {
+        outline: none;
+        box-shadow: var(--atlas-focus-ring);
     }
 
     .atlas-company-switcher-wrap {
