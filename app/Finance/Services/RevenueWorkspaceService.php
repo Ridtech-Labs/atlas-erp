@@ -110,19 +110,45 @@ class RevenueWorkspaceService
             ->get();
     }
 
-    /** @return array{draft:int,issued:int,paid:int,ready:int,outstanding:array<string,float>} */
+    /**
+     * @return array{
+     *     draft:array{count:int,amounts:array<string,float>},
+     *     issued:array{count:int,amounts:array<string,float>},
+     *     payments:array{count:int,amounts:array<string,float>},
+     *     outstanding:array{count:int,amounts:array<string,float>},
+     *     ready:int
+     * }
+     */
     public function summary(int $tenantId, int $companyId): array
     {
         $records = BillingRecord::query()->where('tenant_id', $tenantId)->where('company_id', $companyId);
 
         return [
-            'draft' => (clone $records)->where('status', BillingRecordStatus::Draft->value)->count(),
-            'issued' => (clone $records)->where('status', BillingRecordStatus::Issued->value)->count(),
-            'paid' => (clone $records)->whereIn('status', [BillingRecordStatus::Paid->value, BillingRecordStatus::Closed->value])->count(),
+            'draft' => $this->amountSummary((clone $records)->where('status', BillingRecordStatus::Draft->value), 'batch_amount'),
+            // Issued billing is cumulative: paid and closed receipts remain issued revenue.
+            'issued' => $this->amountSummary((clone $records)->whereIn('status', [BillingRecordStatus::Issued->value, BillingRecordStatus::Paid->value, BillingRecordStatus::Closed->value]), 'receipt_amount'),
+            'payments' => $this->amountSummary((clone $records)->whereIn('status', [BillingRecordStatus::Paid->value, BillingRecordStatus::Closed->value]), 'receipt_amount'),
             'ready' => $this->readyCount($tenantId, $companyId),
-            'outstanding' => (clone $records)->where('status', BillingRecordStatus::Issued->value)
-                ->selectRaw('currency, SUM(receipt_amount) as total')->groupBy('currency')->pluck('total', 'currency')
-                ->map(fn (mixed $total): float => round((float) $total, 2))->all(),
+            'outstanding' => $this->amountSummary((clone $records)->where('status', BillingRecordStatus::Issued->value), 'receipt_amount'),
+        ];
+    }
+
+    /**
+     * @param  Builder<BillingRecord>  $query
+     * @return array{count:int,amounts:array<string,float>}
+     */
+    private function amountSummary(Builder $query, string $amountColumn): array
+    {
+        $amounts = (clone $query)
+            ->selectRaw("currency, SUM({$amountColumn}) as total")
+            ->groupBy('currency')
+            ->pluck('total', 'currency')
+            ->map(fn (mixed $total): float => round((float) $total, 2))
+            ->all();
+
+        return [
+            'count' => (clone $query)->count(),
+            'amounts' => $amounts,
         ];
     }
 

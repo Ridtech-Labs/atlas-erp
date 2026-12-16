@@ -13,6 +13,7 @@ use App\Finance\Enums\RateAgreementStatus;
 use App\Finance\Models\BillingBatch;
 use App\Finance\Models\BillingRecord;
 use App\Finance\Models\RateAgreement;
+use App\Finance\Services\RevenueWorkspaceService;
 use App\Operations\Enums\JobCardApprovalStatus;
 use App\Operations\Enums\JobStatus;
 use App\Operations\Models\Job;
@@ -145,4 +146,56 @@ test('Revenue is available to Finance and denied to Operations while keeping rec
         ->get(RevenueWorkspace::getUrl())->assertOk()->assertSee('Revenue')->assertSee('Create Billing');
     $this->actingAs($operations)->withSession(['active_company_id' => $company->getKey()])
         ->get(RevenueWorkspace::getUrl())->assertForbidden();
+});
+
+test('Revenue separates issued, outstanding, paid, and draft values by currency', function () {
+    [$tenant, $company, , $client] = revenueWorkspaceContext('revenue-summary@example.test');
+
+    $makeRecord = function (BillingRecordStatus $status, string $currency, float $amount) use ($tenant, $company, $client): void {
+        $batch = BillingBatch::factory()->create([
+            'tenant_id' => $tenant->getKey(),
+            'company_id' => $company->getKey(),
+            'client_id' => $client->getKey(),
+        ]);
+
+        BillingRecord::factory()->create([
+            'tenant_id' => $tenant->getKey(),
+            'company_id' => $company->getKey(),
+            'client_id' => $client->getKey(),
+            'billing_batch_id' => $batch->getKey(),
+            'status' => $status,
+            'currency' => $currency,
+            'batch_amount' => $amount,
+            'receipt_amount' => $status === BillingRecordStatus::Draft ? null : $amount,
+            'issued_at' => $status === BillingRecordStatus::Draft ? null : now()->toDateString(),
+            'paid_at' => in_array($status, [BillingRecordStatus::Paid, BillingRecordStatus::Closed], true) ? now()->toDateString() : null,
+        ]);
+    };
+
+    $makeRecord(BillingRecordStatus::Draft, 'GHS', 100.0);
+    $makeRecord(BillingRecordStatus::Issued, 'GHS', 200.0);
+    $makeRecord(BillingRecordStatus::Paid, 'GHS', 300.0);
+    $makeRecord(BillingRecordStatus::Closed, 'USD', 400.0);
+
+    $summary = app(RevenueWorkspaceService::class)->summary($tenant->getKey(), $company->getKey());
+
+    expect($summary['draft'])->toBe(['count' => 1, 'amounts' => ['GHS' => 100.0]])
+        ->and($summary['issued'])->toBe(['count' => 3, 'amounts' => ['GHS' => 500.0, 'USD' => 400.0]])
+        ->and($summary['payments'])->toBe(['count' => 2, 'amounts' => ['GHS' => 300.0, 'USD' => 400.0]])
+        ->and($summary['outstanding'])->toBe(['count' => 1, 'amounts' => ['GHS' => 200.0]]);
+});
+
+test('Revenue page presents the compact tabs and header billing action', function () {
+    [, $company, $finance] = revenueWorkspaceContext('revenue-tabs@example.test');
+
+    $this->actingAs($finance)->withSession(['active_company_id' => $company->getKey()])
+        ->get(RevenueWorkspace::getUrl())
+        ->assertOk()
+        ->assertSee('Create Billing')
+        ->assertSee('All records')
+        ->assertSee('Ready to bill')
+        ->assertSee('Drafts')
+        ->assertSee('Outstanding')
+        ->assertSee('Payments')
+        ->assertDontSee('Invoices and Payments');
 });

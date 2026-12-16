@@ -17,8 +17,14 @@ use App\Finance\Models\BillingBatch;
 use App\Finance\Models\BillingRecord;
 use App\Finance\Services\RevenueWorkspaceService;
 use App\Models\User;
+use Filament\Actions\Action;
+use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Support\Collection;
 use Spatie\Permission\Exceptions\PermissionDoesNotExist;
 use UnitEnum;
@@ -37,7 +43,7 @@ class RevenueWorkspace extends Page
 
     protected string $view = 'filament.pages.revenue-workspace';
 
-    public string $tab = 'invoices';
+    public string $tab = 'all-records';
 
     /** @var array{client_id:string,status:string,currency:string,from:string,until:string,search:string} */
     public array $filters = [
@@ -49,37 +55,27 @@ class RevenueWorkspace extends Page
         'search' => '',
     ];
 
-    public string $billingClientId = '';
-
-    /** @var list<int|string> */
-    public array $workEntryIds = [];
-
-    /** @var list<int|string> */
-    public array $waybillIds = [];
-
-    public ?string $billingNotes = null;
-
-    public function updatedBillingClientId(): void
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    public function createBilling(array $data, CreateRevenueBillingAction $action): mixed
     {
-        $this->workEntryIds = [];
-        $this->waybillIds = [];
-    }
-
-    public function createBilling(CreateRevenueBillingAction $action): mixed
-    {
-        $this->validate([
-            'billingClientId' => ['required', 'integer'],
-            'workEntryIds' => ['array'],
-            'waybillIds' => ['array'],
-            'billingNotes' => ['nullable', 'string', 'max:65535'],
-        ]);
-
         try {
+            $clientId = $data['client_id'] ?? null;
+
+            if (! is_numeric($clientId)) {
+                throw new BusinessException('Select a client before creating billing.', 422);
+            }
+
+            $workEntryIds = is_array($data['work_entry_ids'] ?? null) ? $data['work_entry_ids'] : [];
+            $waybillIds = is_array($data['waybill_ids'] ?? null) ? $data['waybill_ids'] : [];
+            $notes = $data['notes'] ?? null;
+
             $record = $action->execute([
-                'client_id' => (int) $this->billingClientId,
-                'work_entry_ids' => array_map('intval', $this->workEntryIds),
-                'waybill_ids' => array_map('intval', $this->waybillIds),
-                'notes' => $this->billingNotes,
+                'client_id' => (int) $clientId,
+                'work_entry_ids' => array_values(array_map('intval', $workEntryIds)),
+                'waybill_ids' => array_values(array_map('intval', $waybillIds)),
+                'notes' => is_string($notes) ? $notes : null,
             ], $this->authenticatedUser());
 
             Notification::make()
@@ -108,16 +104,50 @@ class RevenueWorkspace extends Page
             ->get();
     }
 
+    public function getSubheading(): ?string
+    {
+        return 'Create billing from verified work, record external VAT receipts, and track payment status.';
+    }
+
+    public function updatedTab(): void
+    {
+        if ($this->tab !== 'all-records') {
+            $this->filters['status'] = '';
+        }
+    }
+
+    /** @return Collection<int, BillingRecord> */
+    public function draftRecords(): Collection
+    {
+        [$tenantId, $companyId] = $this->activeContext();
+
+        return app(RevenueWorkspaceService::class)
+            ->recordsQuery($tenantId, $companyId, $this->filters)
+            ->where('status', BillingRecordStatus::Draft->value)
+            ->latest('created_at')
+            ->get();
+    }
+
+    /** @return Collection<int, BillingRecord> */
+    public function outstandingRecords(): Collection
+    {
+        [$tenantId, $companyId] = $this->activeContext();
+
+        return app(RevenueWorkspaceService::class)
+            ->recordsQuery($tenantId, $companyId, $this->filters)
+            ->where('status', BillingRecordStatus::Issued->value)
+            ->latest('issued_at')
+            ->get();
+    }
+
     /** @return Collection<int, mixed> */
     public function readyItems(): Collection
     {
-        if (! is_numeric($this->billingClientId)) {
-            return collect();
-        }
-
-        [$tenantId, $companyId] = $this->activeContext();
-
-        return app(RevenueWorkspaceService::class)->readyItems($tenantId, $companyId, (int) $this->billingClientId);
+        return $this->clients()
+            ->flatMap(fn (Client $client): Collection => $this->readyItemsForClient((int) $client->getKey())
+                ->map(fn (array $item): array => [...$item, 'client_name' => $client->display_name]))
+            ->sortBy('activity_date')
+            ->values();
     }
 
     /** @return Collection<int, Client> */
@@ -148,7 +178,15 @@ class RevenueWorkspace extends Page
         return app(RevenueWorkspaceService::class)->paymentHistory($tenantId, $companyId, $this->filters);
     }
 
-    /** @return array{draft:int,issued:int,paid:int,ready:int,outstanding:array<string,float>} */
+    /**
+     * @return array{
+     *     draft:array{count:int,amounts:array<string,float>},
+     *     issued:array{count:int,amounts:array<string,float>},
+     *     payments:array{count:int,amounts:array<string,float>},
+     *     outstanding:array{count:int,amounts:array<string,float>},
+     *     ready:int
+     * }
+     */
     public function summary(): array
     {
         [$tenantId, $companyId] = $this->activeContext();
@@ -160,6 +198,20 @@ class RevenueWorkspace extends Page
     public function statuses(): array
     {
         return BillingRecordStatus::cases();
+    }
+
+    /** @return Collection<int, string> */
+    public function currencies(): Collection
+    {
+        [$tenantId, $companyId] = $this->activeContext();
+
+        return BillingRecord::query()
+            ->where('tenant_id', $tenantId)
+            ->where('company_id', $companyId)
+            ->whereNotNull('currency')
+            ->distinct()
+            ->orderBy('currency')
+            ->pluck('currency');
     }
 
     public static function canAccess(): bool
@@ -196,6 +248,84 @@ class RevenueWorkspace extends Page
     public function billingRecordUrl(BillingRecord $record): string
     {
         return BillingRecordResource::getUrl('view', ['record' => $record]);
+    }
+
+    /** @return array<Action> */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('createBilling')
+                ->label('Create Billing')
+                ->icon('heroicon-o-plus')
+                ->visible(fn (): bool => $this->canManageRevenue())
+                ->modalHeading('Create billing')
+                ->modalDescription('Select a client, then choose verified evidence with an active Rate Agreement. Atlas will revalidate pricing before it creates a draft record.')
+                ->modalSubmitActionLabel('Create draft billing')
+                ->form([
+                    Select::make('client_id')
+                        ->label('Client')
+                        ->options(fn (): array => $this->clients()->mapWithKeys(fn (Client $client): array => [(string) $client->getKey() => $client->display_name])->all())
+                        ->searchable()
+                        ->required()
+                        ->live()
+                        ->afterStateUpdated(function (Set $set): void {
+                            $set('work_entry_ids', []);
+                            $set('waybill_ids', []);
+                        }),
+                    CheckboxList::make('work_entry_ids')
+                        ->label('Eligible Job Card work')
+                        ->options(fn (Get $get): array => $this->billingOptions($get('client_id'), 'work_entry'))
+                        ->descriptions(fn (Get $get): array => $this->billingOptionDescriptions($get('client_id'), 'work_entry'))
+                        ->visible(fn (Get $get): bool => filled($get('client_id')))
+                        ->columns(1),
+                    CheckboxList::make('waybill_ids')
+                        ->label('Eligible Waybills')
+                        ->options(fn (Get $get): array => $this->billingOptions($get('client_id'), 'waybill'))
+                        ->descriptions(fn (Get $get): array => $this->billingOptionDescriptions($get('client_id'), 'waybill'))
+                        ->visible(fn (Get $get): bool => filled($get('client_id')))
+                        ->columns(1),
+                    Textarea::make('notes')
+                        ->label('Internal notes')
+                        ->rows(3)
+                        ->maxLength(65535)
+                        ->helperText('Optional finance context. It does not change the commercial amount.'),
+                ])
+                ->action(fn (array $data, CreateRevenueBillingAction $action): mixed => $this->createBilling($data, $action)),
+        ];
+    }
+
+    /** @return Collection<int, mixed> */
+    private function readyItemsForClient(int $clientId): Collection
+    {
+        [$tenantId, $companyId] = $this->activeContext();
+
+        return app(RevenueWorkspaceService::class)->readyItems($tenantId, $companyId, $clientId);
+    }
+
+    /** @return array<string, string> */
+    private function billingOptions(mixed $clientId, string $type): array
+    {
+        if (! is_numeric($clientId)) {
+            return [];
+        }
+
+        return $this->readyItemsForClient((int) $clientId)
+            ->where('type', $type)
+            ->mapWithKeys(fn (array $item): array => [(string) $item['id'] => sprintf('%s · %s', $item['reference'], $item['description'])])
+            ->all();
+    }
+
+    /** @return array<string, string> */
+    private function billingOptionDescriptions(mixed $clientId, string $type): array
+    {
+        if (! is_numeric($clientId)) {
+            return [];
+        }
+
+        return $this->readyItemsForClient((int) $clientId)
+            ->where('type', $type)
+            ->mapWithKeys(fn (array $item): array => [(string) $item['id'] => sprintf('%s %s · %s %s · %s', $item['currency'], number_format($item['rate'], 2), number_format($item['quantity'], 2), $item['unit'], $item['currency'].' '.number_format($item['amount'], 2))])
+            ->all();
     }
 
     /** @return array{int,int} */
