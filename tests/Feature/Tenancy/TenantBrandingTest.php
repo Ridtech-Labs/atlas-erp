@@ -41,6 +41,7 @@ test('an active tenant login entry resolves only public tenant branding', functi
         ->assertSee('tenant-branding/kadmay/hero/industrial.webp')
         ->assertSee('--atlas-color-action-primary: #6B21A8')
         ->assertSee('--atlas-login-button-background: #6B21A8')
+        ->assertSee('--primary-600: 96, 30, 151')
         ->assertSee('atlas-login-tenant-brand-logo', false);
 });
 

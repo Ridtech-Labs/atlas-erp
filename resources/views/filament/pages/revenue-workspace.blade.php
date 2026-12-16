@@ -37,14 +37,14 @@
 
         @if (in_array($tab, ['all-records', 'outstanding', 'payments'], true))
         <div class="grid gap-4 border-b border-[var(--atlas-color-border-muted)] p-5 md:grid-cols-3 xl:grid-cols-6">
-            <label class="text-sm font-medium">Search<input wire:model.live.debounce.300ms="filters.search" class="fi-input mt-1 w-full" placeholder="Reference or client"></label>
-            <label class="text-sm font-medium">Client<select wire:model.live="filters.client_id" class="fi-input mt-1 w-full"><option value="">All clients</option>@foreach ($this->clients() as $client)<option value="{{ $client->getKey() }}">{{ $client->display_name }}</option>@endforeach</select></label>
+            <label class="text-sm font-medium">Search<input wire:model.live.debounce.300ms="filters.search" class="atlas-filter-control mt-1" placeholder="Reference or client"></label>
+            <label class="text-sm font-medium">Client<select wire:model.live="filters.client_id" class="atlas-filter-control mt-1"><option value="">All clients</option>@foreach ($this->clients() as $client)<option value="{{ $client->getKey() }}">{{ $client->display_name }}</option>@endforeach</select></label>
             @if ($tab === 'all-records')
-                <label class="text-sm font-medium">Status<select wire:model.live="filters.status" class="fi-input mt-1 w-full"><option value="">All statuses</option>@foreach ($this->statuses() as $status)<option value="{{ $status->value }}">{{ $status->label() }}</option>@endforeach</select></label>
+                <label class="text-sm font-medium">Status<select wire:model.live="filters.status" class="atlas-filter-control mt-1"><option value="">All statuses</option>@foreach ($this->statuses() as $status)<option value="{{ $status->value }}">{{ $status->label() }}</option>@endforeach</select></label>
             @endif
-            <label class="text-sm font-medium">Currency<input wire:model.live.debounce.300ms="filters.currency" class="fi-input mt-1 w-full" placeholder="GHS"></label>
-            <label class="text-sm font-medium">From<input wire:model.live="filters.from" type="date" class="fi-input mt-1 w-full"></label>
-            <label class="text-sm font-medium">Until<input wire:model.live="filters.until" type="date" class="fi-input mt-1 w-full"></label>
+            <label class="text-sm font-medium">Currency<input wire:model.live.debounce.300ms="filters.currency" class="atlas-filter-control mt-1" placeholder="GHS"></label>
+            <label class="text-sm font-medium">From<input wire:model.live="filters.from" type="date" class="atlas-filter-control mt-1"></label>
+            <label class="text-sm font-medium">Until<input wire:model.live="filters.until" type="date" class="atlas-filter-control mt-1"></label>
         </div>
         @endif
 

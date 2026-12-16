@@ -20,6 +20,7 @@ use App\Operations\Models\Job;
 use App\Operations\Models\JobCard;
 use App\Operations\Models\JobCardWorkEntry;
 use Illuminate\Support\Str;
+use Livewire\Livewire;
 
 function revenueWorkspaceContext(string $email = 'revenue-finance@example.test'): array
 {
@@ -197,5 +198,18 @@ test('Revenue page presents the compact tabs and header billing action', functio
         ->assertSee('Drafts')
         ->assertSee('Outstanding')
         ->assertSee('Payments')
+        ->assertSee('atlas-filter-control', false)
         ->assertDontSee('Invoices and Payments');
+});
+
+test('Revenue tab switching clears a status filter that conflicts with a forced record state', function () {
+    [, $company, $finance] = revenueWorkspaceContext('revenue-tab-switching@example.test');
+
+    $this->actingAs($finance)->withSession(['active_company_id' => $company->getKey()]);
+
+    Livewire::test(RevenueWorkspace::class)
+        ->set('filters.status', BillingRecordStatus::Draft->value)
+        ->set('tab', 'outstanding')
+        ->assertSet('tab', 'outstanding')
+        ->assertSet('filters.status', '');
 });

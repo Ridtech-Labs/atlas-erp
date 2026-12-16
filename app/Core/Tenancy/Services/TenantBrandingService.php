@@ -67,6 +67,18 @@ class TenantBrandingService
                 '--fi-color-primary-500' => implode(', ', $rgb),
                 '--fi-color-primary-600' => implode(', ', $this->darkenRgb($rgb, 0.1)),
                 '--fi-color-primary-700' => implode(', ', $this->darkenRgb($rgb, 0.22)),
+                // Filament 4 primary actions resolve these palette variables directly.
+                '--primary-50' => implode(', ', $this->softenRgb($rgb, 0.95)),
+                '--primary-100' => implode(', ', $this->softenRgb($rgb, 0.9)),
+                '--primary-200' => implode(', ', $this->softenRgb($rgb, 0.78)),
+                '--primary-300' => implode(', ', $this->softenRgb($rgb, 0.62)),
+                '--primary-400' => implode(', ', $this->softenRgb($rgb, 0.3)),
+                '--primary-500' => implode(', ', $rgb),
+                '--primary-600' => implode(', ', $this->darkenRgb($rgb, 0.1)),
+                '--primary-700' => implode(', ', $this->darkenRgb($rgb, 0.22)),
+                '--primary-800' => implode(', ', $this->darkenRgb($rgb, 0.35)),
+                '--primary-900' => implode(', ', $this->darkenRgb($rgb, 0.48)),
+                '--primary-950' => implode(', ', $this->darkenRgb($rgb, 0.65)),
                 '--atlas-tenant-brand-rgb' => implode(', ', $rgb),
             ],
         );
@@ -110,6 +122,14 @@ class TenantBrandingService
     private function darkenRgb(array $rgb, float $amount): array
     {
         return array_map(fn (int $channel): int => (int) round($channel * (1 - $amount)), $rgb);
+    }
+
+    /** @param array{int, int, int} $rgb
+     * @return array{int, int, int}
+     */
+    private function softenRgb(array $rgb, float $amount): array
+    {
+        return array_map(fn (int $channel): int => (int) round($channel + ((255 - $channel) * $amount)), $rgb);
     }
 
     /** @param array{int, int, int} $rgb */

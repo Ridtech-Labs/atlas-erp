@@ -511,6 +511,38 @@
         box-shadow: var(--atlas-focus-ring);
     }
 
+    /* Reusable native-control treatment for compact page filters outside Filament form schemas. */
+    .atlas-filter-control {
+        display: block;
+        width: 100%;
+        min-height: 2.5rem;
+        padding-inline: 0.75rem;
+        border: 1px solid var(--atlas-color-border-interactive);
+        border-radius: var(--atlas-radius-sm);
+        background: var(--atlas-color-field-background);
+        color: var(--atlas-color-text-primary);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+        transition: border-color var(--atlas-transition), background-color var(--atlas-transition), box-shadow var(--atlas-transition);
+    }
+
+    .atlas-filter-control:hover:not(:disabled):not([readonly]) {
+        border-color: var(--atlas-color-border-interactive-hover);
+        background: var(--atlas-color-field-background-hover);
+    }
+
+    .atlas-filter-control:focus {
+        border-color: var(--atlas-color-action-primary);
+        outline: none;
+        box-shadow: var(--atlas-focus-ring);
+    }
+
+    .atlas-filter-control:disabled {
+        border-color: var(--atlas-color-border-disabled);
+        background: var(--atlas-color-field-background-disabled);
+        color: var(--atlas-color-text-secondary);
+        cursor: not-allowed;
+    }
+
     .fi-input,
     .fi-textarea,
     .fi-select-input {
@@ -607,8 +639,12 @@
         font-weight: var(--atlas-weight-semibold);
     }
 
-    .fi-tabs-item-active .fi-tabs-item-btn {
+    .fi-tabs-item.fi-active {
         background: var(--atlas-color-action-primary-soft);
+    }
+
+    .fi-tabs-item.fi-active .fi-tabs-item-label,
+    .fi-tabs-item.fi-active > .fi-icon {
         color: var(--atlas-color-action-primary);
     }
 
