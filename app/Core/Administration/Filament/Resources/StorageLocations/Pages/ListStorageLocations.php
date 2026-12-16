@@ -18,6 +18,6 @@ class ListStorageLocations extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->label('New Storage Location')];
+        return [CreateAction::make()->label('New Storage Location')->extraAttributes(['class' => 'atlas-primary-action'])];
     }
 }

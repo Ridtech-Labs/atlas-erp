@@ -49,7 +49,7 @@
         </x-filament::section>
 
         <div class="flex justify-end">
-            <x-filament::button type="submit" size="lg">
+            <x-filament::button type="submit" size="lg" class="atlas-primary-action">
                 Save workspace settings
             </x-filament::button>
         </div>

@@ -262,7 +262,9 @@ class RevenueWorkspace extends Page
                 ->visible(fn (): bool => $this->canManageRevenue())
                 ->modalHeading('Create billing')
                 ->modalDescription('Select a client, then choose verified evidence with an active Rate Agreement. Atlas will revalidate pricing before it creates a draft record.')
-                ->modalSubmitActionLabel('Create draft billing')
+                ->modalSubmitAction(fn (Action $action): Action => $action
+                    ->label('Create draft billing')
+                    ->extraAttributes(['class' => 'atlas-primary-action']))
                 ->form([
                     Select::make('client_id')
                         ->label('Client')

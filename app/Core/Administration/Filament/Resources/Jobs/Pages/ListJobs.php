@@ -19,7 +19,7 @@ class ListJobs extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->label('New job'),
+            CreateAction::make()->label('New job')->extraAttributes(['class' => 'atlas-primary-action']),
         ];
     }
 }

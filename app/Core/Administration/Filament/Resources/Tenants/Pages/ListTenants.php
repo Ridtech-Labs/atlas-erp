@@ -17,7 +17,7 @@ class ListTenants extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->label('New tenant'),
+            CreateAction::make()->label('New tenant')->extraAttributes(['class' => 'atlas-primary-action']),
         ];
     }
 }

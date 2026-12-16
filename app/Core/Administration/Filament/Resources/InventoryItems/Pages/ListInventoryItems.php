@@ -19,7 +19,7 @@ class ListInventoryItems extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->label('New Inventory item')];
+        return [CreateAction::make()->label('New Inventory item')->extraAttributes(['class' => 'atlas-primary-action'])];
     }
 
     protected function getHeaderWidgets(): array

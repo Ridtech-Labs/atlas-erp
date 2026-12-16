@@ -14,6 +14,8 @@ use App\CRM\Models\ClientSite;
 use App\Finance\Models\BillingBatch;
 use App\Finance\Models\BillingBatchLine;
 use App\Finance\Models\BillingRecord;
+use App\Finance\Models\Expense;
+use App\Finance\Models\ExpenseCategory;
 use App\Finance\Models\RateAgreement;
 use App\Finance\Models\RateAgreementLine;
 use App\Fleet\Models\FleetAsset;
@@ -68,6 +70,8 @@ class AppServiceProvider extends ServiceProvider
             'billing_batch' => BillingBatch::class,
             'billing_batch_line' => BillingBatchLine::class,
             'billing_record' => BillingRecord::class,
+            'expense' => Expense::class,
+            'expense_category' => ExpenseCategory::class,
             'fleet_asset' => FleetAsset::class,
             'fleet_asset_type' => FleetAssetType::class,
             'job_asset_assignment' => JobAssetAssignment::class,

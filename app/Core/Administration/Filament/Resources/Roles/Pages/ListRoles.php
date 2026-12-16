@@ -17,7 +17,7 @@ class ListRoles extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->label('New role'),
+            CreateAction::make()->label('New role')->extraAttributes(['class' => 'atlas-primary-action']),
         ];
     }
 }

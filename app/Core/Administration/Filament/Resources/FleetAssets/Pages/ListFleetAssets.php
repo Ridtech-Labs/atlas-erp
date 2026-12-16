@@ -18,6 +18,6 @@ class ListFleetAssets extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->label('New Fleet asset')];
+        return [CreateAction::make()->label('New Fleet asset')->extraAttributes(['class' => 'atlas-primary-action'])];
     }
 }

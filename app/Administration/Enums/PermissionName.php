@@ -60,6 +60,14 @@ enum PermissionName: string
     case BillingBatchesManage = 'billing_batches.manage';
     case BillingRecordsView = 'billing_records.view';
     case BillingRecordsManage = 'billing_records.manage';
+    case ExpensesView = 'expenses.view';
+    case ExpensesCreate = 'expenses.create';
+    case ExpensesUpdate = 'expenses.update';
+    case ExpensesRecordPayment = 'expenses.record_payment';
+    case ExpensesManageEvidence = 'expenses.manage_evidence';
+    case ExpensesVoid = 'expenses.void';
+    case ExpensesReverse = 'expenses.reverse';
+    case ExpenseCategoriesManage = 'expense_categories.manage';
     case FleetAssetsView = 'fleet_assets.view';
     case FleetAssetsManage = 'fleet_assets.manage';
     case InventoryItemsView = 'inventory_items.view';

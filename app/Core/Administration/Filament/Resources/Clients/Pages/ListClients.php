@@ -19,7 +19,7 @@ class ListClients extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->label('New client'),
+            CreateAction::make()->label('New client')->extraAttributes(['class' => 'atlas-primary-action']),
         ];
     }
 }

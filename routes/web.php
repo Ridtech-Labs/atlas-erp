@@ -7,6 +7,7 @@ use App\Core\Tenancy\Http\Controllers\TenantLoginEntryController;
 use App\Core\Tenancy\Http\Controllers\TenantWorkspaceEntryController;
 use App\Core\Tenancy\Support\TenantContext;
 use App\Http\Controllers\Finance\BillingRecordReceiptController;
+use App\Http\Controllers\Finance\ExpenseEvidenceController;
 use App\Http\Controllers\Operations\JobCardEvidenceController;
 use App\Http\Controllers\Operations\WaybillEvidenceController;
 use Illuminate\Support\Facades\Route;
@@ -55,6 +56,10 @@ Route::post('admin/workspace/exit', ExitSupportTenantWorkspaceController::class)
 Route::get('admin/billing-records/{billingRecord}/receipts/{media}', BillingRecordReceiptController::class)
     ->middleware(['auth', 'verified'])
     ->name('atlas.billing-records.receipts.show');
+
+Route::get('admin/expenses/{expense}/evidence/{media}', ExpenseEvidenceController::class)
+    ->middleware(['auth', 'verified'])
+    ->name('atlas.expenses.evidence.show');
 
 Route::get('admin/job-cards/{jobCard}/evidence/{media}', JobCardEvidenceController::class)
     ->middleware(['auth', 'verified'])

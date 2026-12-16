@@ -1242,8 +1242,7 @@
         color: var(--atlas-color-text-primary);
     }
 
-    .atlas-topbar-quick-create,
-    .fi-btn.atlas-primary-action {
+    .atlas-topbar-quick-create {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -1258,15 +1257,36 @@
         transition: background-color var(--atlas-transition), transform var(--atlas-transition);
     }
 
-    .atlas-topbar-quick-create:hover,
-    .fi-btn.atlas-primary-action:hover {
+    .atlas-topbar-quick-create:hover {
         background: var(--atlas-color-action-primary-hover);
         transform: translateY(-1px);
     }
 
-    .atlas-topbar-quick-create:focus-visible,
-    .fi-btn.atlas-primary-action:focus-visible {
+    .atlas-topbar-quick-create:focus-visible {
         outline: none;
+        box-shadow: var(--atlas-focus-ring);
+    }
+
+    /* Filament's solid-color utility is emitted after this theme layer. */
+    .fi-btn.atlas-primary-action:not(.fi-outlined).fi-color {
+        min-height: 2.25rem;
+        border-radius: 0.75rem;
+        background-color: var(--atlas-color-action-primary) !important;
+        padding-inline: 1rem;
+        color: #fff !important;
+        font-size: 0.86rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+        transition: background-color var(--atlas-transition), transform var(--atlas-transition);
+    }
+
+    .fi-btn.atlas-primary-action:not(.fi-outlined).fi-color:not(.fi-disabled):not([disabled]):hover {
+        background-color: var(--atlas-color-action-primary-hover) !important;
+        color: #fff !important;
+        transform: translateY(-1px);
+    }
+
+    .fi-btn.atlas-primary-action:not(.fi-outlined).fi-color:focus-visible {
         box-shadow: var(--atlas-focus-ring);
     }
 

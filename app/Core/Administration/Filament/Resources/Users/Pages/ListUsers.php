@@ -17,7 +17,7 @@ class ListUsers extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()->label('Invite user'),
+            CreateAction::make()->label('Invite user')->extraAttributes(['class' => 'atlas-primary-action']),
         ];
     }
 }

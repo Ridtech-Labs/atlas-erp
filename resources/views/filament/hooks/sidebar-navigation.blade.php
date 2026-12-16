@@ -1,6 +1,7 @@
 @php
     use App\Administration\Services\AdministrationAccessService;
     use App\Core\Administration\Filament\Pages\Dashboard;
+    use App\Core\Administration\Filament\Pages\ExpensesWorkspace;
     use App\Core\Administration\Filament\Pages\FinanceDashboard;
     use App\Core\Administration\Filament\Pages\FleetUtilization;
     use App\Core\Administration\Filament\Pages\ManageSettings;
@@ -8,6 +9,7 @@
     use App\Core\Administration\Filament\Pages\SystemHealth;
     use App\Core\Administration\Filament\Resources\Activities\ActivityResource;
     use App\Core\Administration\Filament\Resources\Clients\ClientResource;
+    use App\Core\Administration\Filament\Resources\ExpenseCategories\ExpenseCategoryResource;
     use App\Core\Administration\Filament\Resources\FleetAssets\FleetAssetResource;
     use App\Core\Administration\Filament\Resources\FleetAssetTypes\FleetAssetTypeResource;
     use App\Core\Administration\Filament\Resources\Jobs\JobResource;
@@ -174,9 +176,23 @@
                     'icon' => 'finance',
                 ],
                 [
+                    'label' => 'Expenses',
+                    'url' => ExpensesWorkspace::canAccess() ? ExpensesWorkspace::getUrl() : null,
+                    'active' => request()->routeIs('filament.admin.pages.expenses') || request()->routeIs('filament.admin.resources.expenses.*'),
+                    'disabled' => false,
+                    'icon' => 'finance',
+                ],
+                [
                     'label' => 'Settings — Rate Agreements',
                     'url' => RateAgreementResource::canViewAny() ? RateAgreementResource::getUrl('index') : null,
                     'active' => request()->routeIs('filament.admin.resources.rate-agreements.*'),
+                    'disabled' => false,
+                    'icon' => 'finance',
+                ],
+                [
+                    'label' => 'Settings — Expense Categories',
+                    'url' => ExpenseCategoryResource::canViewAny() ? ExpenseCategoryResource::getUrl('index') : null,
+                    'active' => request()->routeIs('filament.admin.resources.expense-categories.*'),
                     'disabled' => false,
                     'icon' => 'finance',
                 ],

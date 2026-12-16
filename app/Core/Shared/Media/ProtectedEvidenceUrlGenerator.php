@@ -18,6 +18,7 @@ class ProtectedEvidenceUrlGenerator extends DefaultUrlGenerator
             ['job_card', 'job-card-documents'] => ['atlas.job-cards.evidence.show', 'jobCard'],
             ['waybill', 'waybill-documents'] => ['atlas.waybills.evidence.show', 'waybill'],
             ['billing_record', 'vat-receipt'] => ['atlas.billing-records.receipts.show', 'billingRecord'],
+            ['expense', 'expense-receipts'] => ['atlas.expenses.evidence.show', 'expense'],
             default => null,
         };
 

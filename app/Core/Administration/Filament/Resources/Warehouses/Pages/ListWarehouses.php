@@ -18,6 +18,6 @@ class ListWarehouses extends ListRecords
 
     protected function getHeaderActions(): array
     {
-        return [CreateAction::make()->label('New Warehouse')];
+        return [CreateAction::make()->label('New Warehouse')->extraAttributes(['class' => 'atlas-primary-action'])];
     }
 }

@@ -103,6 +103,7 @@ test('Finance reporting is tenant and company scoped and the page is denied to O
         ->get(FinanceDashboard::getUrl())
         ->assertOk()
         ->assertSee('Revenue MTD')
+        ->assertSee('atlas-primary-action', escape: false)
         ->assertSee('GHS 500.00');
 
     $this->actingAs($operations)
